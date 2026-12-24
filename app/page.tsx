@@ -1,15 +1,16 @@
 import Image from "next/image";
+import BookShowcase from "./BookShowcase";
 
 type Editions = { kindle?: string; paperback?: string; hardcover?: string };
-type Book = { title: string; image: string; topic: string; description: string; editions?: Editions; other?: string };
+type Book = { title: string; image: string; topic: string; description: string; editions?: Editions; other?: string; catalogueMatched?: boolean };
 
 const books: Book[] = [
   { title: "The Hours We Fed the Machine", image: "/images/hours-we-fed-the-machine.png", topic: "Attention & modern life", description: "An interactive journey through attention, desire and the habits that quietly shape modern life.", editions: { kindle: "B0HWZXFLTL", paperback: "B0HWZYZZLJ", hardcover: "B0HWZX9MXJ" } },
   { title: "The Art of Not Caring", image: "/images/art-of-not-caring.jpg", topic: "Self-growth & freedom", description: "A thoughtful exploration of letting go of external approval, finding clarity and living freely.", editions: { kindle: "B0HXFWTVKD", paperback: "B0HXFF6JSZ" } },
-  { title: "Overthinking: The Invisible Cage", image: "/images/4.png", topic: "Thought patterns", description: "Explore the looping thoughts that keep us stuck and learn to bring perspective to everyday worries.", other: "https://books2read.com/u/3JQNeK" },
-  { title: "Rewire Your Brain", image: "/images/1.png", topic: "Mindset & habits", description: "Reflect on the habits, focus and patterns behind your everyday decisions.", other: "https://books2read.com/u/3n6gBK" },
-  { title: "The Psychology of Human Behaviour", image: "/images/2.png", topic: "Human nature", description: "Look beyond surface impressions and consider the emotions and experiences that shape our actions.", other: "https://books2read.com/u/4A9n2p" },
-  { title: "Money: Blessing, Curse or Mirror", image: "/images/3.png", topic: "Money & meaning", description: "Reflect on what your relationship with money reveals about your values and choices.", other: "https://books2read.com/u/388BnV" },
+  { title: "Overthinking: The Invisible Cage", image: "/images/4.png", topic: "Thought patterns", description: "Explore the looping thoughts that keep us stuck and learn to bring perspective to everyday worries.", editions: { paperback: "B0HC9Y9XN9" }, catalogueMatched: true, other: "https://books2read.com/u/3JQNeK" },
+  { title: "Rewire Your Brain", image: "/images/1.png", topic: "Mindset & habits", description: "Reflect on the habits, focus and patterns behind your everyday decisions.", editions: { paperback: "B0GRB7CRHG" }, catalogueMatched: true, other: "https://books2read.com/u/3n6gBK" },
+  { title: "The Psychology of Human Behaviour", image: "/images/2.png", topic: "Human nature", description: "Look beyond surface impressions and consider the emotions and experiences that shape our actions.", editions: { paperback: "B0GR9ZG6BW" }, catalogueMatched: true, other: "https://books2read.com/u/4A9n2p" },
+  { title: "Money: Blessing, Curse or Mirror", image: "/images/3.png", topic: "Money & meaning", description: "Reflect on what your relationship with money reveals about your values and choices.", editions: { paperback: "B0GRC7STZT" }, catalogueMatched: true, other: "https://books2read.com/u/388BnV" },
 ];
 
 const marketplaces = [
@@ -61,6 +62,7 @@ function StoreLinks({ book }: { book: Book }) {
           })}
         </div>
         {!asin && <p className="mt-2 text-[11px] leading-relaxed text-[#676458]">Title search links while product IDs are being confirmed.</p>}
+        {book.catalogueMatched && <p className="mt-2 text-[11px] leading-relaxed text-[#676458]">Paperback ID matched from a public book catalogue. Check availability on your marketplace.</p>}
         {book.other && <div className="mt-2"><a href={book.other} target="_blank" rel="noopener noreferrer" className="text-xs underline decoration-[#a48c52] underline-offset-4 text-[#405b4d]">Additional store options</a></div>}
       </div>
     </div>
@@ -68,7 +70,22 @@ function StoreLinks({ book }: { book: Book }) {
 }
 
 export default function Home() {
-  const featured = books[0];
+  const stories = [
+    { motif: "attention", tagline: "Your attention is a choice, not a commodity.", message: "Follow Arun through the machinery of the feed. Make a choice, see what follows, then try one small experiment in your own life.", background: "#143a35", accent: "#e8c98e", glow: "#4f9080" },
+    { motif: "freedom", tagline: "Care about what matters. Let the rest go.", message: "Through Tara’s story and letters from different lives, explore the difference between indifference and the freedom to stop living for other people’s approval.", background: "#193a34", accent: "#e0be8e", glow: "#a58352" },
+    { motif: "cage", tagline: "A thought can be a door, not a prison.", message: "Notice the patterns that keep you reliving the past or fearing the future, and make room for purposeful action instead of another loop.", background: "#352b26", accent: "#e7bc78", glow: "#b67c31" },
+    { motif: "brain", tagline: "Small habits can reshape your day.", message: "Explore the relationship between attention, reward, emotional wellbeing and everyday decisions. Begin with a habit you can practice and observe.", background: "#24354c", accent: "#c6d6f1", glow: "#6689bc" },
+    { motif: "human", tagline: "Look beyond the reaction. Find the reason.", message: "Explore how emotions, attachment and expectations shape behavior, and why understanding your own response can matter as much as understanding others.", background: "#3c2d2c", accent: "#e5baa0", glow: "#a57869" },
+    { motif: "money", tagline: "Money reflects the choices we make.", message: "Look at the beliefs, habits and decisions that drive financial behavior, and ask what prosperity would mean on your own terms.", background: "#333727", accent: "#e3ca8b", glow: "#91864b" },
+  ] as const;
+  const slides = books.map((book,i) => ({
+    ...stories[i],
+    title: book.title,
+    image: book.image,
+    topic: book.topic,
+    url: preferredAsin(book) ? productUrl("amazon.com", preferredAsin(book)!) : searchUrl("amazon.com", book.title),
+    linkLabel: preferredAsin(book) ? "View on Amazon.com" : "Search Amazon.com",
+  }));
   return (
     <main id="home" className="min-h-screen bg-[#f7f3ea] text-[#1b2b24]">
       <nav aria-label="Main navigation" className="sticky top-0 z-50 border-b border-[#d8d0c1] bg-[#f7f3ea]/95 backdrop-blur">
@@ -79,27 +96,7 @@ export default function Home() {
           </div>
         </div>
       </nav>
-      <section className="relative overflow-hidden bg-[#152e28] text-[#f6f0df]">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 sm:px-10 sm:py-20 lg:grid-cols-[1fr_0.85fr] lg:gap-24 lg:py-24">
-          <div>
-            <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#cfb77c]">The official author collection</p>
-            <h1 className="font-serif text-[3.3rem] leading-[0.99] tracking-tight sm:text-6xl lg:text-7xl">The inner life<br/>is worth <span className="italic text-[#d3b875]">exploring.</span></h1>
-            <p className="mt-7 max-w-lg text-base leading-relaxed text-[#d2d9cd] sm:text-lg">Books on the mind, meaningful choices, human nature and the things that quietly shape our lives.</p>
-            <a href="#books" className="mt-8 inline-flex items-center gap-3 rounded-sm bg-[#dcc58d] px-7 py-4 text-sm font-semibold text-[#192b24] transition hover:bg-[#f1dead] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Explore the collection <span aria-hidden="true">↓</span></a>
-          </div>
-          <div className="flex flex-col items-center justify-center gap-6">
-            <div className="relative w-full max-w-[320px] p-5 sm:p-7">
-              <div className="absolute inset-2 border border-[#d3b875]/30" aria-hidden="true"/>
-              <Image src={featured.image} alt={featured.title + " front cover"} width={480} height={720} priority className="relative mx-auto h-auto w-full shadow-[18px_22px_40px_rgba(0,0,0,0.55)]" />
-            </div>
-            <div className="text-center">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-[#cfb77c]">Featured release</p>
-              <p className="mt-2 font-serif text-xl">{featured.title}</p>
-              <a href={productUrl("amazon.com", featured.editions!.kindle!)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-[#e3cb90] underline underline-offset-4">View on Amazon.com ↗</a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <BookShowcase slides={slides} />
       <section id="books" aria-labelledby="books-title" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-10 sm:py-20">
         <div className="mb-11 border-b border-[#d8d0c1] pb-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#88703b]">The bookshelf</p>
@@ -110,7 +107,7 @@ export default function Home() {
           {books.map((book) => (
             <article key={book.title} className="flex h-full flex-col overflow-hidden rounded-lg border border-[#ded5c7] bg-[#fffcf5] shadow-[0_5px_18px_rgba(57,44,24,0.05)]">
               <div className="flex h-[300px] items-center justify-center overflow-hidden bg-[#eae4d9] p-6 sm:h-[320px]">
-                <Image src={book.image} alt={book.title + " front cover"} width={480} height={720} className="h-full w-auto max-w-full object-contain shadow-[8px_10px_20px_rgba(49,39,27,0.25)]" />
+                <Image src={book.image} alt={book.title + " front cover"} width={480} height={720} className="h-full w-auto max-w-full object-contain shadow-[8px_10px_20px_rgba(49,39,27,0.25)] transition-transform duration-500 hover:scale-[1.035] motion-reduce:transition-none motion-reduce:hover:scale-100" />
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#91783f]">{book.topic}</p>
