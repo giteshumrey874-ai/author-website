@@ -139,7 +139,7 @@ export default function BookShowcase({ slides }: { slides: Slide[] }) {
           <div className={styles.visual}>
             <Illustration motif={current.motif}/>
             <div className={styles.frame}><div className={styles.cover}>
-              <Image src={current.image} alt={current.title + " book cover"} width={480} height={720} priority={index === 0} className={styles.book}/>
+              <Image src={current.image} alt={current.title + " book cover"} width={480} height={720} unoptimized priority={index === 0} className={styles.book}/>
             </div></div>
             <div className={styles.stageLabel}><span>GITESH UMREY</span><span>{String(index+1).padStart(2,"0")}</span></div>
           </div>
@@ -160,7 +160,7 @@ export default function BookShowcase({ slides }: { slides: Slide[] }) {
           </div>
           <div className={styles.shelf} aria-label="Book selection">
             {slides.map((slide,i)=><button type="button" key={slide.title} aria-current={i === index ? "true" : undefined} onClick={() => select(i)} className={i===index ? styles.selectedTile : styles.tile}>
-              <Image src={slide.image} alt="" width={72} height={108} className={styles.thumb}/>
+              <Image src={slide.image} alt="" width={72} height={108} unoptimized className={styles.thumb}/>
               <span>{slide.title}</span>
             </button>)}
           </div>

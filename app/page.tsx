@@ -6,7 +6,7 @@ type Book = { title: string; image: string; topic: string; description: string; 
 
 const books: Book[] = [
   { title: "The Hours We Fed the Machine", image: "/images/hours-we-fed-the-machine.png", topic: "Attention & modern life", description: "An interactive journey through attention, desire and the habits that quietly shape modern life.", editions: { kindle: "B0HWZXFLTL", paperback: "B0HWZYZZLJ", hardcover: "B0HWZX9MXJ" } },
-  { title: "The Art of Not Caring", image: "/images/art-of-not-caring.jpg", topic: "Self-growth & freedom", description: "A thoughtful exploration of letting go of external approval, finding clarity and living freely.", editions: { kindle: "B0HXFWTVKD", paperback: "B0HXFF6JSZ" } },
+  { title: "The Art of Not Caring", image: "/images/art-of-not-caring.png", topic: "Self-growth & freedom", description: "A thoughtful exploration of letting go of external approval, finding clarity and living freely.", editions: { kindle: "B0HXFWTVKD", paperback: "B0HXFF6JSZ" } },
   { title: "Overthinking: The Invisible Cage", image: "/images/4.png", topic: "Thought patterns", description: "Explore the looping thoughts that keep us stuck and learn to bring perspective to everyday worries.", editions: { paperback: "B0HC9Y9XN9" }, catalogueMatched: true, other: "https://books2read.com/u/3JQNeK" },
   { title: "Rewire Your Brain", image: "/images/1.png", topic: "Mindset & habits", description: "Reflect on the habits, focus and patterns behind your everyday decisions.", editions: { paperback: "B0GRB7CRHG" }, catalogueMatched: true, other: "https://books2read.com/u/3n6gBK" },
   { title: "The Psychology of Human Behaviour", image: "/images/2.png", topic: "Human nature", description: "Look beyond surface impressions and consider the emotions and experiences that shape our actions.", editions: { paperback: "B0GR9ZG6BW" }, catalogueMatched: true, other: "https://books2read.com/u/4A9n2p" },
@@ -107,7 +107,7 @@ export default function Home() {
           {books.map((book) => (
             <article key={book.title} className="flex h-full flex-col overflow-hidden rounded-lg border border-[#ded5c7] bg-[#fffcf5] shadow-[0_5px_18px_rgba(57,44,24,0.05)]">
               <div className="flex h-[300px] items-center justify-center overflow-hidden bg-[#eae4d9] p-6 sm:h-[320px]">
-                <Image src={book.image} alt={book.title + " front cover"} width={480} height={720} className="h-full w-auto max-w-full object-contain shadow-[8px_10px_20px_rgba(49,39,27,0.25)] transition-transform duration-500 hover:scale-[1.035] motion-reduce:transition-none motion-reduce:hover:scale-100" />
+                <Image src={book.image} alt={book.title + " front cover"} width={480} height={720} unoptimized className="h-full w-auto max-w-full object-contain shadow-[8px_10px_20px_rgba(49,39,27,0.25)]" />
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#91783f]">{book.topic}</p>
