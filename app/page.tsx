@@ -1,146 +1,137 @@
 import Image from "next/image";
 
-type Book = {
-  title: string;
-  image?: string;
-  topic: string;
-  description: string;
-  retailer?: string;
-  retailerLabel?: string;
-};
+type Editions = { kindle?: string; paperback?: string; hardcover?: string };
+type Book = { title: string; image: string; topic: string; description: string; editions?: Editions; other?: string };
 
 const books: Book[] = [
-  {
-    title: "The Illusion of Love",
-    topic: "Relationships",
-    description: "A story-driven exploration of attachment, expectations, and the stories we tell ourselves about the people we love.",
-  },
-  {
-    title: "The Hours We Fed the Machine",
-    topic: "Attention",
-    description: "Follow a choice, trace its consequences, and try an experiment in how everyday habits shape our attention.",
-    retailer: "https://www.iberlibro.com/9798154555262/Hours-Fed-Machine-Field-Guide/plp",
-    retailerLabel: "Overseas paperback listing",
-  },
-  {
-    title: "Overthinking: The Invisible Cage",
-    image: "/images/4.png",
-    topic: "Overthinking",
-    description: "Explore the repeating thoughts that make it difficult to move forward.",
-    retailer: "https://books2read.com/u/3JQNeK",
-  },
-  {
-    title: "Rewire Your Brain",
-    image: "/images/1.png",
-    topic: "Habits",
-    description: "Reflect on your habits, focus, and the patterns behind everyday choices.",
-    retailer: "https://books2read.com/u/3n6gBK",
-  },
-  {
-    title: "The Psychology of Human Behaviour",
-    image: "/images/2.png",
-    topic: "Human behaviour",
-    description: "Look beyond first impressions and consider what shapes our actions.",
-    retailer: "https://books2read.com/u/4A9n2p",
-  },
-  {
-    title: "Money: Blessing, Curse or Mirror",
-    image: "/images/3.png",
-    topic: "Money",
-    description: "Reflect on the beliefs and decisions behind your relationship with money.",
-    retailer: "https://books2read.com/u/388BnV",
-  },
+  { title: "The Hours We Fed the Machine", image: "/images/hours-we-fed-the-machine.png", topic: "Attention & modern life", description: "An interactive journey through attention, desire and the habits that quietly shape modern life.", editions: { kindle: "B0HWZXFLTL", paperback: "B0HWZYZZLJ", hardcover: "B0HWZX9MXJ" } },
+  { title: "The Art of Not Caring", image: "/images/art-of-not-caring.jpg", topic: "Self-growth & freedom", description: "A thoughtful exploration of letting go of external approval, finding clarity and living freely.", editions: { kindle: "B0HXFWTVKD", paperback: "B0HXFF6JSZ" } },
+  { title: "Overthinking: The Invisible Cage", image: "/images/4.png", topic: "Thought patterns", description: "Explore the looping thoughts that keep us stuck and learn to bring perspective to everyday worries.", other: "https://books2read.com/u/3JQNeK" },
+  { title: "Rewire Your Brain", image: "/images/1.png", topic: "Mindset & habits", description: "Reflect on the habits, focus and patterns behind your everyday decisions.", other: "https://books2read.com/u/3n6gBK" },
+  { title: "The Psychology of Human Behaviour", image: "/images/2.png", topic: "Human nature", description: "Look beyond surface impressions and consider the emotions and experiences that shape our actions.", other: "https://books2read.com/u/4A9n2p" },
+  { title: "Money: Blessing, Curse or Mirror", image: "/images/3.png", topic: "Money & meaning", description: "Reflect on what your relationship with money reveals about your values and choices.", other: "https://books2read.com/u/388BnV" },
 ];
 
-function indiaSearch(title: string) {
-  const query = new URLSearchParams({ k: title + " Gitesh Umrey" });
-  return "https://www.amazon.in/s?" + query.toString();
+const marketplaces = [
+  { label: "India", host: "amazon.in" },
+  { label: "UK", host: "amazon.co.uk" },
+  { label: "Canada", host: "amazon.ca" },
+  { label: "Australia", host: "amazon.com.au" },
+  { label: "Germany", host: "amazon.de" },
+  { label: "France", host: "amazon.fr" },
+  { label: "Italy", host: "amazon.it" },
+  { label: "Spain", host: "amazon.es" },
+  { label: "Japan", host: "amazon.co.jp" },
+  { label: "Netherlands", host: "amazon.nl" },
+  { label: "Brazil", host: "amazon.com.br" },
+  { label: "Mexico", host: "amazon.com.mx" },
+  { label: "Sweden", host: "amazon.se" },
+  { label: "Poland", host: "amazon.pl" },
+  { label: "Belgium", host: "amazon.com.be" },
+];
+
+const searchUrl = (host: string, title: string) => "https://www." + host + "/s?" + new URLSearchParams({ k: title + " Gitesh Umrey" }).toString();
+const productUrl = (host: string, asin: string) => "https://www." + host + "/dp/" + asin;
+const preferredAsin = (book: Book) => book.editions?.kindle || book.editions?.paperback || book.editions?.hardcover;
+const isPrintMarket = (host: string) => !["amazon.in", "amazon.com.br", "amazon.com.mx"].includes(host);
+const isKindleMarket = (host: string) => !["amazon.se", "amazon.pl", "amazon.com.be"].includes(host);
+
+function regionUrl(book: Book, host: string) {
+  const asin = (isKindleMarket(host) && book.editions?.kindle) || (isPrintMarket(host) && (book.editions?.paperback || book.editions?.hardcover));
+  return { url: asin ? productUrl(host, asin) : searchUrl(host, book.title), direct: Boolean(asin) };
+}
+
+function StoreLinks({ book }: { book: Book }) {
+  const asin = preferredAsin(book);
+  const formatLinks = book.editions ? Object.entries(book.editions).filter((entry): entry is [string, string] => Boolean(entry[1])) : [];
+  return (
+    <div className="mt-auto pt-6">
+      <a href={asin ? productUrl("amazon.com", asin) : searchUrl("amazon.com", book.title)} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-between rounded-md bg-[#152e28] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#244a40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#152e28]">
+        {asin ? "View on Amazon.com" : "Search on Amazon.com"} <span aria-hidden="true">↗</span>
+      </a>
+      {formatLinks.length > 0 && <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#405b4d]">
+        {formatLinks.map(([label, value]) => <a key={label} href={productUrl("amazon.com", value)} target="_blank" rel="noopener noreferrer" className="capitalize underline decoration-[#a48c52] underline-offset-4 hover:text-[#10261f]">{label}</a>)}
+      </div>}
+      <div className="mt-5 border-t border-[#d8d0c1] pt-3">
+        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5a5a4d]">Other Amazon stores</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {marketplaces.map(({label,host}) => {
+            const region = regionUrl(book, host);
+            return <a key={host} href={region.url} target="_blank" rel="noopener noreferrer" title={region.direct ? "Check " + label + " availability" : "Search Amazon " + label} className="rounded border border-[#ddd4c5] px-2 py-1 text-[11px] leading-5 text-[#34473d] transition hover:border-[#7a734f] hover:bg-[#eee7d8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#152e28]">{label}</a>;
+          })}
+        </div>
+        {!asin && <p className="mt-2 text-[11px] leading-relaxed text-[#676458]">Title search links while product IDs are being confirmed.</p>}
+        {book.other && <div className="mt-2"><a href={book.other} target="_blank" rel="noopener noreferrer" className="text-xs underline decoration-[#a48c52] underline-offset-4 text-[#405b4d]">Additional store options</a></div>}
+      </div>
+    </div>
+  );
 }
 
 export default function Home() {
+  const featured = books[0];
   return (
-    <main id="home" className="min-h-screen bg-[#090909] text-white">
-      <nav aria-label="Main navigation" className="sticky top-0 z-50 border-b border-zinc-800 bg-[#090909]/95 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <a href="#home" className="text-lg font-bold tracking-wide">Gitesh Umrey</a>
-          <div className="flex items-center gap-5 text-sm text-zinc-300 sm:gap-8">
-            <a href="#featured" className="hover:text-yellow-400">Featured</a>
-            <a href="#books" className="hover:text-yellow-400">Books</a>
-            <a href="#about" className="hover:text-yellow-400">About</a>
+    <main id="home" className="min-h-screen bg-[#f7f3ea] text-[#1b2b24]">
+      <nav aria-label="Main navigation" className="sticky top-0 z-50 border-b border-[#d8d0c1] bg-[#f7f3ea]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-10">
+          <a href="#home" className="font-serif text-xl font-bold tracking-tight sm:text-2xl">Gitesh Umrey<span className="ml-1 text-[#a18445]">.</span></a>
+          <div className="flex gap-4 text-xs font-semibold uppercase tracking-widest sm:gap-7">
+            <a href="#books" className="hover:text-[#967334]">Books</a><a href="#about" className="hover:text-[#967334]">About</a>
           </div>
         </div>
       </nav>
-
-      <section className="mx-auto max-w-7xl px-5 py-20 text-center sm:px-8 sm:py-28">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-yellow-400">Author · Creator · Thinker</p>
-        <h1 className="mx-auto mt-7 max-w-5xl text-5xl font-bold leading-[1.05] sm:text-7xl lg:text-8xl">
-          Understand your mind.<br/><span className="text-yellow-400">Understand your life.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-300">
-          Stories and practical ideas about attention, relationships, human behaviour and the thoughts that shape our everyday lives.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="#books" className="rounded-full bg-yellow-400 px-6 py-3 font-semibold text-black hover:bg-yellow-300">Explore the books</a>
-          <a href="#featured" className="rounded-full border border-zinc-600 px-6 py-3 font-semibold hover:border-yellow-400">Featured book</a>
-        </div>
-      </section>
-
-      <section id="featured" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-16 sm:px-8" aria-labelledby="featured-title">
-        <div className="grid overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 md:grid-cols-2">
-          <div className="flex min-h-64 flex-col justify-center border-b border-zinc-800 bg-[#1b1514] px-8 py-12 sm:px-12 md:border-b-0 md:border-r">
-            <p className="text-xs uppercase tracking-[0.25em] text-yellow-300">A story about what we see</p>
-            <p className="mt-5 font-serif text-4xl leading-tight text-stone-100 sm:text-5xl">The Illusion<br/>of Love</p>
-            <p className="mt-6 text-sm uppercase tracking-[0.22em] text-zinc-300">Gitesh Umrey</p>
+      <section className="relative overflow-hidden bg-[#152e28] text-[#f6f0df]">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 sm:px-10 sm:py-20 lg:grid-cols-[1fr_0.85fr] lg:gap-24 lg:py-24">
+          <div>
+            <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#cfb77c]">The official author collection</p>
+            <h1 className="font-serif text-[3.3rem] leading-[0.99] tracking-tight sm:text-6xl lg:text-7xl">The inner life<br/>is worth <span className="italic text-[#d3b875]">exploring.</span></h1>
+            <p className="mt-7 max-w-lg text-base leading-relaxed text-[#d2d9cd] sm:text-lg">Books on the mind, meaningful choices, human nature and the things that quietly shape our lives.</p>
+            <a href="#books" className="mt-8 inline-flex items-center gap-3 rounded-sm bg-[#dcc58d] px-7 py-4 text-sm font-semibold text-[#192b24] transition hover:bg-[#f1dead] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Explore the collection <span aria-hidden="true">↓</span></a>
           </div>
-          <div className="p-8 sm:p-12">
-            <p className="text-sm font-semibold text-yellow-400">Featured book · Relationships</p>
-            <h2 id="featured-title" className="mt-3 text-3xl font-semibold">What did you just assume?</h2>
-            <p className="mt-4 text-lg leading-relaxed text-zinc-300">
-              On her fortieth wedding anniversary, a woman walks into a photo studio and asks for her husband to be removed from their wedding portrait.
-            </p>
-            <p className="mt-4 text-zinc-400">A single moment can lead us to imagine an entire marriage. This story asks us to look again.</p>
-            <a href={indiaSearch("The Illusion of Love")} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex rounded-full bg-yellow-400 px-6 py-3 font-semibold text-black hover:bg-yellow-300">Find on Amazon India ↗</a>
-            <p className="mt-3 text-xs text-zinc-400">Opens a search by title and author, rather than a verified purchase page.</p>
+          <div className="flex flex-col items-center justify-center gap-6">
+            <div className="relative w-full max-w-[320px] p-5 sm:p-7">
+              <div className="absolute inset-2 border border-[#d3b875]/30" aria-hidden="true"/>
+              <Image src={featured.image} alt={featured.title + " front cover"} width={480} height={720} priority className="relative mx-auto h-auto w-full shadow-[18px_22px_40px_rgba(0,0,0,0.55)]" />
+            </div>
+            <div className="text-center">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-[#cfb77c]">Featured release</p>
+              <p className="mt-2 font-serif text-xl">{featured.title}</p>
+              <a href={productUrl("amazon.com", featured.editions!.kindle!)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-[#e3cb90] underline underline-offset-4">View on Amazon.com ↗</a>
+            </div>
           </div>
         </div>
       </section>
-
-      <section id="books" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-8" aria-labelledby="books-title">
-        <h2 id="books-title" className="text-4xl font-bold sm:text-5xl">Find the book for you.</h2>
-        <p className="mt-4 max-w-xl text-zinc-400">Choose a topic that speaks to what you are thinking about right now.</p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section id="books" aria-labelledby="books-title" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-10 sm:py-20">
+        <div className="mb-11 border-b border-[#d8d0c1] pb-7">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#88703b]">The bookshelf</p>
+          <h2 id="books-title" className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">Choose your next read.</h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#5e6357]">Start with Amazon.com, or choose another marketplace below each book. Availability varies by country and format.</p>
+        </div>
+        <div className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {books.map((book) => (
-            <article key={book.title} className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
-              <div className="flex aspect-[5/4] items-center justify-center bg-[#151515] p-5">
-                {book.image ? (
-                  <Image src={book.image} alt={book.title + " book cover"} width={500} height={700} className="max-h-full w-auto max-w-full object-contain drop-shadow-xl" />
-                ) : (
-                  <div className="rounded-lg border border-yellow-500/40 bg-[#20201b] p-6 text-center">
-                    <p className="font-serif text-2xl text-stone-100">{book.title}</p>
-                    <p className="mt-4 text-xs uppercase tracking-widest text-yellow-300">Gitesh Umrey</p>
-                  </div>
-                )}
+            <article key={book.title} className="flex h-full flex-col overflow-hidden rounded-lg border border-[#ded5c7] bg-[#fffcf5] shadow-[0_5px_18px_rgba(57,44,24,0.05)]">
+              <div className="flex h-[300px] items-center justify-center overflow-hidden bg-[#eae4d9] p-6 sm:h-[320px]">
+                <Image src={book.image} alt={book.title + " front cover"} width={480} height={720} className="h-full w-auto max-w-full object-contain shadow-[8px_10px_20px_rgba(49,39,27,0.25)]" />
               </div>
-              <div className="flex flex-1 flex-col p-6">
-                <p className="text-xs font-semibold uppercase tracking-wider text-yellow-400">{book.topic}</p>
-                <h3 className="mt-2 text-2xl font-semibold">{book.title}</h3>
-                <p className="mb-5 mt-3 text-sm leading-relaxed text-zinc-300">{book.description}</p>
-                <div className="mt-auto flex flex-wrap gap-3">
-                  <a href={indiaSearch(book.title)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-yellow-400/70 px-4 py-2 text-sm font-semibold text-yellow-300 hover:bg-yellow-400 hover:text-black">Search Amazon India ↗</a>
-                  {book.retailer && <a href={book.retailer} target="_blank" rel="noopener noreferrer" className="rounded-full border border-zinc-600 px-4 py-2 text-sm text-zinc-200 hover:border-yellow-400">{book.retailerLabel || "Other store links"} ↗</a>}
-                </div>
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#91783f]">{book.topic}</p>
+                <h3 className="mt-2 font-serif text-2xl font-semibold leading-tight text-[#1e3027]">{book.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#586056]">{book.description}</p>
+                <StoreLinks book={book} />
               </div>
             </article>
           ))}
         </div>
+        <p className="mt-7 text-xs leading-relaxed text-[#656458]">Country links may lead to search or show a different format depending on local availability. Readers in India can purchase eligible Kindle editions on Amazon.com.</p>
       </section>
-
-      <section id="about" className="mx-auto max-w-4xl scroll-mt-24 px-5 py-20 text-center sm:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-yellow-400">About the author</p>
-        <h2 className="mt-4 text-3xl font-semibold">Gitesh Kumar Umrey</h2>
-        <p className="mt-5 text-lg leading-relaxed text-zinc-300">I write about psychology, self-growth and the hidden patterns behind everyday thoughts and relationships. My aim is to make complex ideas accessible to readers who want to understand themselves and others more thoughtfully.</p>
+      <section id="about" aria-labelledby="about-title" className="scroll-mt-20 border-t border-[#d8d0c1] bg-[#ede7d8]">
+        <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-20">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#88703b]">Behind the books</p>
+          <h2 id="about-title" className="mt-4 font-serif text-4xl tracking-tight">Gitesh Kumar Umrey</h2>
+          <p className="mt-5 text-lg leading-relaxed text-[#4c594e]">I write about psychology, self-growth and the hidden patterns behind everyday thoughts and relationships. My aim is to make difficult ideas accessible to readers who want to understand themselves and others more thoughtfully.</p>
+          <a href="#books" className="mt-7 inline-block text-sm font-semibold underline decoration-[#a48c52] underline-offset-4">Explore my books</a>
+        </div>
       </section>
-      <footer className="border-t border-zinc-800 px-6 py-8 text-center text-sm text-zinc-400">Gitesh Umrey · Author</footer>
+      <footer className="bg-[#152e28] px-6 py-7 text-center text-xs tracking-wider text-[#e0d6bd]">Gitesh Umrey · Official author website</footer>
     </main>
   );
 }
